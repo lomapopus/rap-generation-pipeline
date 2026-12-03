@@ -12,7 +12,7 @@ COPY configs/production/ configs/production/
 
 RUN python -c "import hashlib, json; from pathlib import Path; m = json.loads(Path('release.json').read_text()); assert all(hashlib.sha256(Path(name).read_bytes()).hexdigest() == digest for name, digest in m['files'].items()); assert Path(m['wheel']).is_file()" \
     && pip install --no-cache-dir --index-url https://download.pytorch.org/whl/cpu 'torch>=2.6,<3' \
-    && pip install --no-cache-dir "$(find . -maxdepth 1 -name '*.whl' -print)[generate,evaluate]" \
+    && pip install --no-cache-dir "$(find . -maxdepth 1 -name '*.whl' -print)[generate]" \
     && pip check \
     && rap-generator --help
 

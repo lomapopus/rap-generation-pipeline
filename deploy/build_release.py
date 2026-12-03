@@ -2,6 +2,7 @@
 
 import argparse
 import hashlib
+import shutil
 import json
 from pathlib import Path
 import subprocess
@@ -18,13 +19,20 @@ def main():
     args = parser.parse_args()
     args.out.mkdir(parents=True)
     with TemporaryDirectory() as work:
-        command = [sys.executable, "-m", "build", "--wheel", "--outdir", work]
+        source = Path(work) / "source"
+        source.mkdir()
+        for name in ("pyproject.toml", "README.md", "LICENSE"):
+            shutil.copyfile(ROOT / name, source / name)
+        shutil.copytree(ROOT / "src", source / "src", ignore=shutil.ignore_patterns("__pycache__"))
+        wheel_dir = Path(work) / "wheels"
+        command = [sys.executable, "-m", "build", "--wheel", "--outdir", str(wheel_dir)]
         if args.no_isolation:
             command.append("--no-isolation")
-        subprocess.run(command, cwd=ROOT, check=True)
-        wheel, = Path(work).glob("*.whl")
+        subprocess.run(command, cwd=source, check=True)
+        wheel, = wheel_dir.glob("*.whl")
         files = {wheel.name: wheel.read_bytes()}
-    for name in ("configs/production/generate.toml", "configs/production/evaluate.toml", "deploy/container/Dockerfile"):
+
+    for name in ("configs/production/generate.toml", "deploy/container/Dockerfile"):
         destination = "Dockerfile" if name.endswith("/Dockerfile") else name
         files[destination] = (ROOT / name).read_bytes()
     for name, content in files.items():

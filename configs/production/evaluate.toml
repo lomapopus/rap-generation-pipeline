@@ -1,4 +1,0 @@
-classifier_sha256 = "REPLACE_WITH_CLASSIFIER_SHA256"
-threads = 4
-artist_weight = 0.5
-rhyme_weight = 0.5

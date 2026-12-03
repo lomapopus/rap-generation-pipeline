@@ -1,6 +1,6 @@
 {
-  "total_candidates": 4,
-  "valid_candidates": 4,
-  "scored_candidates": 4,
-  "failed_candidates": 0
+  "attempts": 2,
+  "evaluated": 2,
+  "valid_length": 2,
+  "failed": 0
 }

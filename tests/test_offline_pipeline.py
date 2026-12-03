@@ -2,29 +2,32 @@ import json
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
 
+from rap_generator.cli import main
 from rap_generator.demo import run_demo
-from rap_generator.evaluation.selection import select_candidates
 from rap_generator.runs import read_candidates, sha256, verify_sha256
 
 
 class OfflinePipelineTest(unittest.TestCase):
-    def test_artifacts_and_demo_are_reproducible(self):
+    def test_artifacts_are_reproducible_and_keep_all_verses_in_input_order(self):
         with tempfile.TemporaryDirectory() as work:
             first, second = (Path(work) / name for name in ("first", "second"))
             for root in (first, second):
                 run_demo(root)
-                self.assertEqual(len(read_candidates(root / "generation")), 4)
+                rows = read_candidates(root / "generation")
                 evaluation = root / "evaluation"
                 manifest = json.loads((evaluation / "manifest.json").read_text())
                 self.assertEqual(manifest["generation_manifest_sha256"],
                                  sha256(root / "generation/manifest.json"))
+                self.assertEqual(set(manifest["files"]), {"diagnostics.jsonl", "summary.json"})
                 for name, digest in manifest["files"].items():
                     verify_sha256(evaluation / name, digest)
-                result = json.loads((evaluation / "selected.json").read_text())
-                self.assertEqual(len(result["selected"]), 2)
-                self.assertTrue(all(result["selected"].values()))
-            for name in ("scored.jsonl", "selected.json", "summary.json"):
+                diagnostics = [json.loads(line) for line in (evaluation / "diagnostics.jsonl").read_text().splitlines()]
+                self.assertEqual(len(diagnostics), 2)
+                self.assertEqual([x["attempt_id"] for x in diagnostics], [x["attempt_id"] for x in rows])
+                self.assertTrue(all("rhyme" in row and "score" not in row for row in diagnostics))
+            for name in ("diagnostics.jsonl", "summary.json"):
                 self.assertEqual((first / "evaluation" / name).read_bytes(),
                                  (second / "evaluation" / name).read_bytes())
 
@@ -37,16 +40,16 @@ class OfflinePipelineTest(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "SHA-256"):
                 read_candidates(root / "generation")
 
-    def test_selection_preserves_order_on_ties_and_skips_ineligible_rows(self):
-        rows = [
-            dict(artist="A", candidate=1, score=1.0, artist_probability=1.0, within_line_range=False),
-            dict(artist="A", candidate=2, score=0.5, artist_probability=0.5, within_line_range=True),
-            dict(artist="A", candidate=3, score=0.5, artist_probability=0.6, within_line_range=True),
-            dict(artist="B", candidate=1, within_line_range=True),
-        ]
-        result = select_candidates(rows)
-        self.assertEqual(result["selected"], {"A": rows[1], "B": None})
-        self.assertEqual(result["classifier_only"]["A"], rows[2])
+    def test_generation_defaults_to_one_verse_and_accepts_a_topic_without_adapter(self):
+        config = Path(__file__).resolve().parents[1] / "configs/production/generate.toml"
+        with (patch("sys.argv", ["rap-generator", "generate", "--config", str(config),
+                                "--out", "demo", "--topic", "ночной город"]),
+              patch("rap_generator.generation.llama_cpp.generate", return_value=0) as generate):
+            self.assertEqual(main(), 0)
+        settings, adapter, *_ = generate.call_args.args
+        self.assertIsNone(adapter)
+        self.assertEqual(settings["attempts"], 1)
+        self.assertEqual(settings["topic"], "ночной город")
 
 
 if __name__ == "__main__":
