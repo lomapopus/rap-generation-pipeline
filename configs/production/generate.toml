@@ -1,0 +1,26 @@
+base_model = "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-BF16"
+base_revision = "49843eed8db1f1c616c47af75cfd36e07aec0667"
+gguf_model = "nvidia/NVIDIA-Nemotron-3.5-Bolt-E4B-4GB"
+gguf_file = "Nemotron-3.5-Bolt-E4B-Q4_K_M.gguf"
+gguf_revision = "0e5d71f"
+llama_release = "b12676"
+adapter_source = "local-adapter"
+adapter_sha256 = "REPLACE_WITH_ADAPTER_SHA256"
+attempts = 4
+seed_base = 202611495
+artist_seed_step = 10
+line_range = [8, 12]
+threads = 4
+context_size = 3072
+port = 18171
+
+[decoding]
+n_predict = 384
+stop = ["<turn|>"]
+temperature = 0.7
+top_k = 20
+top_p = 0.8
+min_p = 0
+repeat_penalty = 1.15
+repeat_last_n = 3072
+cache_prompt = false

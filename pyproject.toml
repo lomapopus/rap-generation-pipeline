@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rap-generator"
+version = "0.1.0"
+description = "Reproducible Russian rap generation and independent candidate evaluation"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+
+[project.optional-dependencies]
+generate = ["requests", "huggingface-hub", "transformers==5.21.0", "torch", "sentencepiece", "mistral-common", "peft==0.21.2"]
+evaluate = ["transformers==5.21.0", "torch", "sentencepiece", "scikit-learn==1.9.1", "joblib", "numpy", "scipy", "threadpoolctl"]
+
+[project.scripts]
+rap-generator = "rap_generator.cli:main"
+
+[tool.setuptools]
+packages = ["rap_generator", "rap_generator.generation", "rap_generator.evaluation"]
+package-dir = {rap_generator = "src/rap_generator"}
+py-modules = ["analyzer", "dataset", "embeddings", "metrics_report", "prepare_dataset", "song_filters", "storage"]
