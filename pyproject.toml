@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "rap-generator"
-version = "0.1.0"
+version = "0.2.0"
 description = "Reproducible Russian rap generation and independent candidate evaluation"
 readme = "README.md"
 license = "MIT"
@@ -21,3 +21,6 @@ rap-generator = "rap_generator.cli:main"
 packages = ["rap_generator", "rap_generator.generation", "rap_generator.evaluation"]
 package-dir = {rap_generator = "src/rap_generator"}
 py-modules = ["analyzer", "dataset", "embeddings", "metrics_report", "prepare_dataset", "song_filters", "storage"]
+
+[tool.setuptools.package-data]
+rap_generator = ["presets.toml"]

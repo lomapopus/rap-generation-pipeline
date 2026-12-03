@@ -4,6 +4,9 @@ import argparse
 import json
 from pathlib import Path
 import tomllib
+from zipfile import BadZipFile
+
+from .generation.presets import ARTISTS
 
 from .runs import read_candidates, sha256, write_json, write_manifest
 
@@ -44,14 +47,17 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
     gen = commands.add_parser("generate", help="Generate all configured attempts")
-    gen.add_argument("--adapter", type=Path, required=True)
+    gen.add_argument("--artist", choices=ARTISTS)
+    gen.add_argument("--adapter", type=Path, help="Local LoRA directory or a cached copy of the selected artist preset")
+    gen.add_argument("--attempts", type=int, help="Override the configured attempts per style")
+    gen.add_argument("--config", type=Path)
     score = commands.add_parser("evaluate", help="Score and select from saved attempts")
     score.add_argument("--input", type=Path, required=True)
     score.add_argument("--classifier", type=Path, required=True)
+    score.add_argument("--config", type=Path, required=True)
     for command in (gen, score):
-        command.add_argument("--config", type=Path, required=True)
         command.add_argument("--out", type=Path, required=True)
-        command.add_argument("--cache", type=Path, required=True)
+        command.add_argument("--cache", type=Path, default=Path.home() / ".cache/rap-generator")
     demo = commands.add_parser("demo", help="Run the offline pipeline on original sample verses")
     demo.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
@@ -60,11 +66,26 @@ def main():
 
         run_demo(args.out)
         return 0
-    with args.config.open("rb") as stream:
-        config = tomllib.load(stream)
+    config = {}
+    if args.config is not None:
+        with args.config.open("rb") as stream:
+            config = tomllib.load(stream)
     if args.command == "generate":
         from .generation.llama_cpp import generate
+        from .generation.presets import configure_artist, resolve_adapter
 
-        return int(bool(generate(config, args.adapter, args.out, args.cache)))
+        if not args.artist and (args.adapter is None or args.config is None):
+            gen.error("provide --artist or both --adapter and --config")
+        if args.artist:
+            config = configure_artist(args.artist, config)
+        if args.attempts is not None:
+            config["attempts"] = args.attempts
+        if config["attempts"] < 1:
+            gen.error("attempts must be at least one")
+        try:
+            adapter = resolve_adapter(args.artist, args.cache, args.adapter) if args.artist else args.adapter
+        except (OSError, ValueError, BadZipFile) as error:
+            gen.error(str(error))
+        return int(bool(generate(config, adapter, args.out, args.cache)))
     evaluate(config, args.input, args.classifier, args.out, args.cache)
     return 0

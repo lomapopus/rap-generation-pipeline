@@ -20,9 +20,18 @@ python -m unittest discover -s tests -v
 
 Read `demo-run/evaluation/selected.json` for the two selected verses, or `scored.jsonl` for all four candidates and their scores. A fresh output directory keeps each run available for comparison. [Example run artifacts](examples/README.md)
 
-## Run with model weights
+## Generate with an artist adapter
 
-Install the model-backed stages with `python -m pip install '.[generate,evaluate]'`. For Linux x86-64, build the wheel and Docker image using the [deployment guide](docs/deployment.md). The full pipeline accepts your own LoRA and compatible classifier bundle, verifies their hashes, and runs generation and evaluation as separate commands. Configurations also support reference verses for custom style labels.
+Use Linux x86-64 or the [CPU container](docs/deployment.md). On the first run the CLI downloads Nemotron and the selected adapter into its cache.
+
+```sh
+python -m pip install '.[generate]'
+rap-generator generate --artist feduk --out runs/feduk
+```
+
+Choose `feduk`, `og-buda` or `platina`. The output is `candidates.jsonl`, with four verses by default. Use `--attempts 1` for one verse. The release contains three separately fine-tuned LoRA adapters for the same base model. The public prompts use original synthetic references. [Adapter release and model notes](https://github.com/lomapopus/rap-generation-pipeline/releases/tag/artist-adapters-v1)
+
+For your own compatible LoRA, use `generate --config … --adapter …`. The evaluation stage accepts a compatible classifier bundle separately. [Deployment guide](docs/deployment.md)
 
 ## Research results
 
