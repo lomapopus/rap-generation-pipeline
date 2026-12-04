@@ -34,6 +34,18 @@ rap-generator evaluate --input runs/first --out runs/first-diagnostics
 
 The diagnostics stage writes each verse with its line count, length status and rhyme details to `diagnostics.jsonl`. It also writes aggregate counts to `summary.json`.
 
+## Optional artist adapters
+
+You can also use one of these independently fine-tuned LoRA adapters with the same Nemotron base.
+
+| Adapter | Download |
+|---|---|
+| FEDUK | [feduk.zip](https://github.com/lomapopus/rap-generation-pipeline/releases/download/artist-adapters-v1/feduk.zip) |
+| OG Buda | [og-buda.zip](https://github.com/lomapopus/rap-generation-pipeline/releases/download/artist-adapters-v1/og-buda.zip) |
+| Платина (Platina) | [platina.zip](https://github.com/lomapopus/rap-generation-pipeline/releases/download/artist-adapters-v1/platina.zip) |
+
+Extract the ZIP and use the folder containing `adapter_config.json` and `adapter_model.safetensors`. For Colab or Kaggle, set `STYLE`, `ADAPTER`, and `ADAPTER_SHA256` in the [cloud quickstart](docs/cloud.md). For the CLI, set the top-level `adapter_sha256` in the generation config and pass `--adapter /path/to/extracted-folder` along with your topic and style. [Weights checksums and model terms](https://github.com/lomapopus/rap-generation-pipeline/releases/tag/artist-adapters-v1)
+
 ## Research background
 
 Two independent CPU runs in the research prototype reproduced all 12 seeded generations. The [research notes](docs/results.md) summarize the repeatability check and the paired adapter comparison.

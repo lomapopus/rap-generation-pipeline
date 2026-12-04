@@ -6,6 +6,8 @@ Edit `TOPIC` and `STYLE` to steer the verse. A name or style description in the 
 
 ## Optional LoRA
 
+Use your own compatible adapter or choose one of the [published adapters](../README.md#optional-artist-adapters).
+
 The adapter directory must contain `adapter_config.json` and `adapter_model.safetensors` for the Nemotron BF16 base and revision pinned in the repo config.
 
 - **Colab**. Mount Google Drive in a separate cell with `from google.colab import drive; drive.mount("/content/drive")`. Set `ADAPTER` to the adapter directory in Drive, such as `/content/drive/MyDrive/my-lora`.
