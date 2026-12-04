@@ -34,9 +34,9 @@ rap-generator evaluate --input runs/first --out runs/first-diagnostics
 
 The diagnostics stage writes each verse with its line count, length status and rhyme details to `diagnostics.jsonl`. It also writes aggregate counts to `summary.json`.
 
-## Optional artist adapters
+## Available LoRA adapters
 
-You can also use one of these independently fine-tuned LoRA adapters with the same Nemotron base.
+Choose any of these LoRA adapters for the same Nemotron base.
 
 | Adapter | Download |
 |---|---|

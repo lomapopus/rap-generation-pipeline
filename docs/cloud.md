@@ -4,9 +4,9 @@ Paste the Python cell below into a fresh [Google Colab notebook](https://colab.r
 
 Edit `TOPIC` and `STYLE` to steer the verse. A name or style description in the prompt is a hint to the base model. A compatible trained LoRA supplies separate learned weights.
 
-## Optional LoRA
+## Choose a LoRA adapter
 
-Use your own compatible adapter or choose one of the [published adapters](../README.md#optional-artist-adapters).
+Use your own compatible adapter or choose one of the [published adapters](../README.md#available-lora-adapters).
 
 The adapter directory must contain `adapter_config.json` and `adapter_model.safetensors` for the Nemotron BF16 base and revision pinned in the repo config.
 

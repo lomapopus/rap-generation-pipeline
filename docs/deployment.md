@@ -30,6 +30,6 @@ docker run --rm --platform linux/amd64 -v "$WORK:/work" \
 
 Supply `--attempts` to set the number of independent verses. The evaluation uses the requested range in the generation manifest and records the diagnostics for each attempt.
 
-## Optional local LoRA
+## Use a local LoRA adapter
 
 Place `adapter_config.json` and `adapter_model.safetensors` in a local directory. Set `adapter_sha256` in the generation TOML to the digest of the weights file. The adapter must match the pinned base model and revision in that config. If using the container, mount the adapter directory read-only and pass its container path via `--adapter`.
