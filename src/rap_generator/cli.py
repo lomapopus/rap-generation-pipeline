@@ -50,3 +50,7 @@ def main():
     if args.adapter and not config.get("adapter_sha256"):
         generation.error("set adapter_sha256 in the configuration when passing --adapter")
     return int(bool(generate(config, args.adapter, args.out, args.cache)))
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

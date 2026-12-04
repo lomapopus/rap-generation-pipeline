@@ -18,7 +18,7 @@ python -m unittest discover -s tests -v
 
 ## Generate a verse
 
-Use Linux x86-64 or the [CPU container](docs/deployment.md). The first run downloads the public Nemotron model and llama.cpp.
+Use Linux x86-64 or the [CPU container](docs/deployment.md). The first run downloads the public Nemotron model and llama.cpp. You can also paste the [cloud quickstart](docs/cloud.md) into a Colab or Kaggle notebook.
 
 ```sh
 python -m pip install '.[generate]'
