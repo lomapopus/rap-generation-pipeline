@@ -1,10 +1,14 @@
-"""Check Russian end rhymes and select one of four Nemotron generations per artist."""
+"""Score Russian end rhymes using a pinned stress dictionary."""
 
 from difflib import SequenceMatcher
 from functools import lru_cache
 import gzip
+import os
 import re
-from urllib.request import urlretrieve
+from shutil import copyfileobj
+from ssl import SSLCertVerificationError, create_default_context
+from urllib.error import URLError
+from urllib.request import urlopen
 
 
 STRESS_REVISION = '43f8dbb2b1af21350ec8d4109055de2dab06dc0f'
@@ -22,13 +26,28 @@ def line_ending(line):
     return words[-1] if words and re.fullmatch(r'[а-яё]+', words[-1]) else None
 
 
+def _open_stress_dictionary():
+    try:
+        return urlopen(STRESS_SOURCE, timeout=60)
+    except URLError as error:
+        if (not isinstance(error.reason, SSLCertVerificationError)
+                or os.environ.get("SSL_CERT_FILE") or os.environ.get("SSL_CERT_DIR")):
+            raise
+
+        import certifi
+
+        context = create_default_context(cafile=certifi.where())
+        return urlopen(STRESS_SOURCE, timeout=60, context=context)
+
+
 def stress_lexicon(verses, cache):
     """Read only the word forms needed here from the Wiktionary stress export."""
     wanted = {word for text in verses for line in text.splitlines() if (word := line_ending(line))}
     dictionary = cache / 'ru-stress-dict.gz'
     if not dictionary.exists():
         temporary = dictionary.with_suffix('.download')
-        urlretrieve(STRESS_SOURCE, temporary)
+        with _open_stress_dictionary() as source, temporary.open('wb') as output:
+            copyfileobj(source, output)
         temporary.replace(dictionary)
     with gzip.open(dictionary, 'rt', encoding='utf-8') as file:
         entries = (line.rstrip('\n').split('\t', 1) for line in file if '\t' in line)

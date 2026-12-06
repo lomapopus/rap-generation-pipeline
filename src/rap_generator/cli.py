@@ -26,6 +26,9 @@ def main():
     demo = commands.add_parser("demo", help="Run offline diagnostics on original sample verses")
     demo.add_argument("--out", type=Path, required=True)
     args = parser.parse_args()
+    output_path = args.out / "generation" if args.command == "demo" else args.out
+    if output_path.exists():
+        parser.error(f"output already exists at {output_path}; choose a new --out directory")
     if args.command == "demo":
         from .demo import run_demo
 

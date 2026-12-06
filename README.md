@@ -6,13 +6,19 @@ A Python CLI for Russian rap generation and verse diagnostics. Give Nemotron a t
 
 The demo uses two original sample verses and a small built-in stress lexicon. It runs offline after installation and exercises the same artifact format as model-backed runs.
 
+Start from a fresh clone with Python 3.11 or later.
+
 ```sh
-python -m venv .venv
+git clone https://github.com/lomapopus/rap-generation-pipeline.git
+cd rap-generation-pipeline
+python3 -m venv .venv
 . .venv/bin/activate
 python -m pip install .
 rap-generator demo --out demo-run
 python -m unittest discover -s tests -v
 ```
+
+Use a new `--out` path for each run so prior results stay available. For example, rerun the demo with `--out demo-run-2`.
 
 [Example diagnostics and counts](examples/README.md)
 

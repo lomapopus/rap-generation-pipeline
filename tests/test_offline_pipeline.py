@@ -1,3 +1,5 @@
+from contextlib import redirect_stderr
+from io import StringIO
 import json
 from pathlib import Path
 import tempfile
@@ -39,6 +41,16 @@ class OfflinePipelineTest(unittest.TestCase):
             path.write_bytes(path.read_bytes() + b"\n")
             with self.assertRaisesRegex(ValueError, "SHA-256"):
                 read_candidates(root / "generation")
+
+    def test_cli_reports_existing_output_directory(self):
+        with (tempfile.TemporaryDirectory() as work, redirect_stderr(StringIO()) as stderr):
+            out = Path(work) / "run"
+            (out / "generation").mkdir(parents=True)
+            with patch("sys.argv", ["rap-generator", "demo", "--out", str(out)]):
+                with self.assertRaises(SystemExit) as error:
+                    main()
+            self.assertEqual(error.exception.code, 2)
+            self.assertIn("choose a new --out directory", stderr.getvalue())
 
     def test_generation_defaults_to_one_verse_and_accepts_a_topic_without_adapter(self):
         config = Path(__file__).resolve().parents[1] / "configs/production/generate.toml"

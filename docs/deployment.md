@@ -32,4 +32,4 @@ Supply `--attempts` to set the number of independent verses. The evaluation uses
 
 ## Use a local LoRA adapter
 
-Place `adapter_config.json` and `adapter_model.safetensors` in a local directory. Set `adapter_sha256` in the generation TOML to the digest of the weights file. The adapter must match the pinned base model and revision in that config. If using the container, mount the adapter directory read-only and pass its container path via `--adapter`.
+Place `adapter_config.json` and `adapter_model.safetensors` in a local directory. Set `adapter_sha256` in the generation TOML to the digest of the weights file. The adapter must be compatible with the configured Nemotron model. The generation config pins the tokenizer and GGUF used at runtime, and the LoRA config records its original training revision. If using the container, mount the adapter directory read-only and pass its container path via `--adapter`.
