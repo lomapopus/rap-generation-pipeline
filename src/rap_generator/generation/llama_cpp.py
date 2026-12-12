@@ -3,6 +3,7 @@
 import json
 import os
 import re
+from secrets import randbelow
 import subprocess
 import sys
 import tarfile
@@ -72,13 +73,14 @@ def attempts(client, endpoint, tokenizer, config):
 
     low, high = config["line_range"]
     decoding = config["decoding"]
+    seed_base = config.get("seed_base")
     prompt = tokenizer.apply_chat_template(
         messages(config.get("topic"), config.get("style"), config["line_range"]), tokenize=False,
         add_generation_prompt=True, enable_thinking=False,
     )
     prompt = prompt.removeprefix(tokenizer.bos_token or "")
     for candidate in range(1, config["attempts"] + 1):
-        seed = config["seed_base"] + candidate - 1
+        seed = randbelow(1 << 31) if seed_base is None else seed_base + candidate - 1
         row = dict(attempt_id=str(candidate), candidate=candidate, seed=seed)
         try:
             text, tokens = complete(client, endpoint, prompt, seed, decoding)

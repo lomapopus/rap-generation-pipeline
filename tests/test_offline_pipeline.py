@@ -61,6 +61,7 @@ class OfflinePipelineTest(unittest.TestCase):
         settings, adapter, *_ = generate.call_args.args
         self.assertIsNone(adapter)
         self.assertEqual(settings["attempts"], 1)
+        self.assertNotIn("seed_base", settings)
         self.assertEqual(settings["topic"], "ночной город")
 
 
