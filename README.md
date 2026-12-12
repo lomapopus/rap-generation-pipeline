@@ -32,7 +32,7 @@ rap-generator generate --config configs/production/generate.toml \
   --topic "ночной город" --style "спокойная лирика" --out runs/first
 ```
 
-The verse is in `runs/first/candidates.jsonl`. Use `--attempts 3` to request three independent verses. For any compatible local LoRA, supply `--adapter` and its SHA-256 in the generation config.
+The verse and its seed are in `runs/first/candidates.jsonl`. Use `--attempts 3` to request three independent verses. Each attempt draws a random seed by default. To reuse a saved seed, set `seed_base` to that value at the top level of the generation TOML. With `seed_base` set, multiple attempts use consecutive seeds starting from that value. For any compatible local LoRA, supply `--adapter` and its SHA-256 in the generation config.
 
 ```sh
 rap-generator evaluate --input runs/first --out runs/first-diagnostics
